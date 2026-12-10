@@ -47,6 +47,7 @@ struct MainTabView: View {
     @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var promptManager: AppPromptManager
     @Environment(\.requestReview) private var requestReview
+    @StateObject private var screenLock = ScreenLock()
 
     init() {
         // Tab-Bar: opakes Dunkel + Orange-Akzent (kein System-Blau / keine Transluzenz)
@@ -83,6 +84,17 @@ struct MainTabView: View {
             HistoryView()
                 .tabItem { Label(lang.t.tabHistory, systemImage: "clock.arrow.circlepath") }
         }
+        .environmentObject(screenLock)
+        // Gesperrt: eine Schicht über allem (auch der Tab-Leiste) schluckt jeden Tipp
+        .overlay {
+            if screenLock.isLocked {
+                ScreenLockOverlay(lock: screenLock)
+                    .transition(.opacity)
+            }
+        }
+        // Gesperrt: Home-Balken weg, Wischen vom Rand braucht zwei Anläufe
+        .persistentSystemOverlays(screenLock.isLocked ? .hidden : .automatic)
+        .defersSystemGestures(on: screenLock.isLocked ? .all : [])
         .onAppear {
             promptManager.checkDonationPrompt()
         }

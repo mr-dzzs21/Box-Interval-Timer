@@ -21,6 +21,7 @@ struct IntervalTimerView: View {
     @EnvironmentObject var settings: UserSettings
     @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var promptManager: AppPromptManager
+    @EnvironmentObject var screenLock: ScreenLock
 
     @State private var useCustom = false
     @State private var customWork = 30
@@ -54,6 +55,10 @@ struct IntervalTimerView: View {
                     vm.refreshFromClock()
                 }
             }
+            // Training fertig: Sperre löst sich von selbst
+            .onChange(of: vm.phase) { phase in
+                if phase == .finished { screenLock.isLocked = false }
+            }
             .alert(lang.t.saved, isPresented: $showSaved) {
                 Button(lang.t.ok, role: .cancel) {}
             }
@@ -79,6 +84,19 @@ struct IntervalTimerView: View {
                                 }
                             }
                         }
+                    }
+                }
+                if !showConfig && !screenLock.isLocked {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button {
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            withAnimation(.easeOut(duration: 0.2)) { screenLock.isLocked = true }
+                        } label: {
+                            DSChip {
+                                Image(systemName: "lock.open.fill").font(.system(size: 15, weight: .bold))
+                            }
+                        }
+                        .accessibilityLabel(lang.t.lockScreen)
                     }
                 }
             }
@@ -1306,5 +1324,88 @@ struct StopwatchView: View {
             .navigationTitle(lang.t.stopwatchTitle)
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+}
+
+// MARK: - Bildschirm-Sperre (gegen Regen und versehentliches Tippen)
+final class ScreenLock: ObservableObject {
+    @Published var isLocked = false
+}
+
+/// Liegt über der ganzen App, solange gesperrt ist: schluckt jeden Tipp
+/// (Tabs, Start/Stop, Zurück). Entsperren nur durch 2 Sekunden Halten aufs Schloss.
+struct ScreenLockOverlay: View {
+    @ObservedObject var lock: ScreenLock
+    @EnvironmentObject var lang: LanguageManager
+    @State private var holdProgress: CGFloat = 0
+    @State private var showHint = false
+    @State private var hideHint: DispatchWorkItem?
+
+    private let holdSeconds = 2.0
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            // Fast unsichtbar, fängt aber jeden Tipp ab (auch auf der Tab-Leiste)
+            Color.black.opacity(0.001)
+                .ignoresSafeArea()
+                .onTapGesture { flashHint() }
+
+            VStack(spacing: 10) {
+                HStack {
+                    Spacer()
+                    unlockButton
+                }
+                .frame(height: 44)
+                .padding(.horizontal, 16)
+
+                if showHint {
+                    Label(lang.t.lockHint, systemImage: "lock.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Color.black.opacity(0.75), in: Capsule())
+                        .transition(.opacity)
+                }
+            }
+        }
+    }
+
+    private var unlockButton: some View {
+        ZStack {
+            Circle().fill(DS.accent)
+            Circle()
+                .trim(from: 0, to: holdProgress)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .padding(2)
+            Image(systemName: "lock.fill")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(.white)
+        }
+        .frame(width: 38, height: 38)
+        .contentShape(Circle())
+        .onLongPressGesture(minimumDuration: holdSeconds, maximumDistance: 30) {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            withAnimation(.easeOut(duration: 0.2)) { lock.isLocked = false }
+        } onPressingChanged: { pressing in
+            if pressing {
+                withAnimation(.linear(duration: holdSeconds)) { holdProgress = 1 }
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) { holdProgress = 0 }
+                if lock.isLocked { flashHint() }
+            }
+        }
+        .accessibilityLabel(lang.t.lockHint)
+    }
+
+    private func flashHint() {
+        withAnimation(.easeOut(duration: 0.2)) { showHint = true }
+        hideHint?.cancel()
+        let work = DispatchWorkItem {
+            withAnimation(.easeIn(duration: 0.3)) { showHint = false }
+        }
+        hideHint = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
     }
 }
