@@ -147,8 +147,8 @@ class SoundManager {
 
     private func configureAudioSession() {
         do {
-            // .duckOthers sorgt dafür, dass andere Audio-Quellen (Musik) leiser werden
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers, .duckOthers])
+            // .mixWithOthers: Musik läuft in voller Lautstärke weiter, Glocke und Ansage spielen darüber
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
             print("AudioSession konnte nicht konfiguriert werden: \(error)")
