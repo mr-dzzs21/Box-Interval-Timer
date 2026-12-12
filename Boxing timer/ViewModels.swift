@@ -35,6 +35,8 @@ class FightTimerViewModel: ObservableObject {
     private var lastSnapshot: TimerSessionSnapshot?
     private var warnedSegmentIndex: Int?
     private var savedWorkoutObjectID: NSManagedObjectID?
+    // Anonyme Statistik: Trainingsende genau einmal pro Session melden
+    private var endReported = true
 
     // Live Activity - gespeichert als Any? weil Activity<T> generisch ist
     private var liveActivity: Activity<BoxingTimerAttributes>?
@@ -65,6 +67,8 @@ class FightTimerViewModel: ObservableObject {
         
         prepareNewSession(at: now)
         engine.start(at: now)
+        endReported = false
+        Analytics.workoutStarted(.fight, preset: Analytics.presetName(currentPreset))
         status = .running
         UIApplication.shared.isIdleTimerDisabled = true
         startTimer()
@@ -108,6 +112,7 @@ class FightTimerViewModel: ObservableObject {
     }
 
     func reset() {
+        reportEnd(completed: false)
         stopTimer()
         status = .idle
         UIApplication.shared.isIdleTimerDisabled = false
@@ -336,8 +341,16 @@ class FightTimerViewModel: ObservableObject {
         soundManager.playHaptic(type: .roundWarning, vibrationEnabled: vibrationEnabled)
     }
 
+    /// Meldet das Trainingsende (mit trainierten Minuten) an die anonyme Statistik.
+    private func reportEnd(completed: Bool) {
+        guard !endReported else { return }
+        endReported = true
+        Analytics.workoutEnded(.fight, preset: Analytics.presetName(currentPreset), seconds: totalElapsedSeconds, completed: completed)
+    }
+
     private func completeWorkout(now: Date) {
         guard status == .running else { return }
+        reportEnd(completed: true)
         engine.pause(at: now)
         status = .paused
         stopTimer()
@@ -397,6 +410,8 @@ class IntervalTimerViewModel: ObservableObject {
     private var lastSnapshot: TimerSessionSnapshot?
     private var warnedSegmentIndex: Int?
     private var savedWorkoutObjectID: NSManagedObjectID?
+    // Anonyme Statistik: Trainingsende genau einmal pro Session melden
+    private var endReported = true
 
     private var liveActivity: Activity<BoxingTimerAttributes>?
 
@@ -424,6 +439,8 @@ class IntervalTimerViewModel: ObservableObject {
         
         prepareNewSession(at: now)
         engine.start(at: now)
+        endReported = false
+        Analytics.workoutStarted(.interval, preset: workout.displayName)
         status = .running
         UIApplication.shared.isIdleTimerDisabled = true
         startTimer()
@@ -467,6 +484,7 @@ class IntervalTimerViewModel: ObservableObject {
     }
 
     func reset() {
+        reportEnd(completed: false)
         stopTimer()
         status = .idle
         UIApplication.shared.isIdleTimerDisabled = false
@@ -695,8 +713,16 @@ class IntervalTimerViewModel: ObservableObject {
         soundManager.playHaptic(type: .roundWarning, vibrationEnabled: vibrationEnabled)
     }
 
+    /// Meldet das Trainingsende (mit trainierten Minuten) an die anonyme Statistik.
+    private func reportEnd(completed: Bool) {
+        guard !endReported else { return }
+        endReported = true
+        Analytics.workoutEnded(.interval, preset: workout.displayName, seconds: totalElapsedSeconds, completed: completed)
+    }
+
     private func completeWorkout(now: Date) {
         guard status == .running else { return }
+        reportEnd(completed: true)
         engine.pause(at: now)
         status = .paused
         stopTimer()

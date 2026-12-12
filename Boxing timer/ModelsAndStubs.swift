@@ -263,6 +263,7 @@ class ProfileManager: ObservableObject {
         newProfile.isCustom = true
         customProfiles.append(newProfile)
         saveProfiles()
+        Analytics.customPresetCreated()
     }
 
     func delete(at offsets: IndexSet) {

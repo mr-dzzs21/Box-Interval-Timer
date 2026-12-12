@@ -91,6 +91,7 @@ struct IntervalTimerView: View {
                         Button {
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             withAnimation(.easeOut(duration: 0.2)) { screenLock.isLocked = true }
+                            Analytics.screenLocked()
                         } label: {
                             DSChip {
                                 Image(systemName: "lock.open.fill").font(.system(size: 15, weight: .bold))
@@ -909,6 +910,10 @@ struct DonationView: View {
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
+        content.onAppear { Analytics.tipJarOpened() }
+    }
+
+    private var content: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 32) {
@@ -1074,6 +1079,14 @@ struct SettingsView: View {
                             }
                     }
 
+                    section(lang.t.analyticsTitle) {
+                        toggleRow(lang.t.analyticsToggle, $settings.analyticsEnabled)
+                        Text(lang.t.analyticsNote)
+                            .font(.footnote)
+                            .foregroundColor(DS.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
                     Button { showDonation = true } label: {
                         HStack {
                             Text("🙏")
@@ -1210,6 +1223,7 @@ class StopwatchViewModel: ObservableObject {
             timer?.invalidate()
             timer = nil
         } else {
+            if elapsed == 0 { Analytics.workoutStarted(.stopwatch, preset: "stopwatch") }
             startTime = Date()
             timer = Timer.scheduledTimer(withTimeInterval: 0.01, repeats: true) { [weak self] _ in
                 guard let self, let start = self.startTime else { return }
@@ -1226,6 +1240,7 @@ class StopwatchViewModel: ObservableObject {
     }
 
     func reset() {
+        Analytics.workoutEnded(.stopwatch, preset: "stopwatch", seconds: Int(elapsed), completed: true)
         timer?.invalidate()
         timer = nil
         elapsed = 0

@@ -34,7 +34,13 @@ class UserSettings: ObservableObject {
         }
     }
 
+    /// Anonyme Statistik (TelemetryDeck); Standard an, jederzeit abschaltbar.
+    @Published var analyticsEnabled: Bool {
+        didSet { Analytics.setEnabled(analyticsEnabled) }
+    }
+
     init() {
+        self.analyticsEnabled = Analytics.isEnabled
         self.soundEnabled = UserDefaults.standard.bool(forKey: "soundEnabled")
         self.vibrationEnabled = UserDefaults.standard.bool(forKey: "vibrationEnabled")
         self.warningEnabled = UserDefaults.standard.bool(forKey: "warningEnabled")

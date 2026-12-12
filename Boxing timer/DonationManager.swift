@@ -66,6 +66,7 @@ class DonationManager: ObservableObject {
             case .success(let verification):
                 if case .verified(let transaction) = verification {
                     await transaction.finish()
+                    Analytics.tipPurchased(transaction)
                     purchaseSuccess = true
                 }
             case .userCancelled, .pending:

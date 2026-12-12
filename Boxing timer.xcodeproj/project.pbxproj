@@ -11,6 +11,7 @@
 		8DBDBFE02F4B1774001996EE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8DBDBFDF2F4B1774001996EE /* WidgetKit.framework */; };
 		8DBDBFE22F4B1774001996EE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8DBDBFE12F4B1774001996EE /* SwiftUI.framework */; };
 		8DBDBFF12F4B1775001996EE /* BoxingTimerWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8DBDBFDD2F4B1774001996EE /* BoxingTimerWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8DE1A0012F70000000AB0001 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = 8DE1A0022F70000000AB0002 /* TelemetryDeck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -128,6 +129,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8D2B690C2F53023F007BC9F3 /* StoreKit.framework in Frameworks */,
+				8DE1A0012F70000000AB0001 /* TelemetryDeck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,6 +247,7 @@
 			);
 			name = "Boxing timer";
 			packageProductDependencies = (
+				8DE1A0022F70000000AB0002 /* TelemetryDeck */,
 			);
 			productName = "Boxing timer";
 			productReference = 8DAD36132F2587410016E88F /* Boxing timer.app */;
@@ -307,6 +310,9 @@
 			);
 			mainGroup = 8DAD360A2F2587410016E88F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8DE1A0032F70000000AB0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8DAD36142F2587410016E88F /* Products */;
 			projectDirPath = "";
@@ -611,7 +617,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = QX7XLX2B86;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -627,7 +633,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Diyar.Boxing-timer";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -648,7 +654,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = QX7XLX2B86;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -664,7 +670,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Diyar.Boxing-timer";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -685,7 +691,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = QX7XLX2B86;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BoxingTimerWidget/Info.plist;
@@ -697,7 +703,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Diyar.Boxing-timer.BoxingTimerWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -717,7 +723,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = QX7XLX2B86;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BoxingTimerWidget/Info.plist;
@@ -729,7 +735,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Diyar.Boxing-timer.BoxingTimerWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -791,6 +797,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8DE1A0032F70000000AB0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TelemetryDeck/SwiftSDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.14.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8DE1A0022F70000000AB0002 /* TelemetryDeck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8DE1A0032F70000000AB0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */;
+			productName = TelemetryDeck;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8DAD360B2F2587410016E88F /* Project object */;
 }
