@@ -37,6 +37,7 @@ class FightTimerViewModel: ObservableObject {
     private var savedWorkoutObjectID: NSManagedObjectID?
     // Anonyme Statistik: Trainingsende genau einmal pro Session melden
     private var endReported = true
+    private var reportedPreset = ""
 
     // Live Activity - gespeichert als Any? weil Activity<T> generisch ist
     private var liveActivity: Activity<BoxingTimerAttributes>?
@@ -68,7 +69,8 @@ class FightTimerViewModel: ObservableObject {
         prepareNewSession(at: now)
         engine.start(at: now)
         endReported = false
-        Analytics.workoutStarted(.fight, preset: Analytics.presetName(currentPreset))
+        reportedPreset = Analytics.presetName(currentPreset)
+        Analytics.workoutStarted(.fight, preset: reportedPreset)
         status = .running
         UIApplication.shared.isIdleTimerDisabled = true
         startTimer()
@@ -345,7 +347,7 @@ class FightTimerViewModel: ObservableObject {
     private func reportEnd(completed: Bool) {
         guard !endReported else { return }
         endReported = true
-        Analytics.workoutEnded(.fight, preset: Analytics.presetName(currentPreset), seconds: totalElapsedSeconds, completed: completed)
+        Analytics.workoutEnded(.fight, preset: reportedPreset, seconds: totalElapsedSeconds, completed: completed)
     }
 
     private func completeWorkout(now: Date) {
@@ -412,6 +414,7 @@ class IntervalTimerViewModel: ObservableObject {
     private var savedWorkoutObjectID: NSManagedObjectID?
     // Anonyme Statistik: Trainingsende genau einmal pro Session melden
     private var endReported = true
+    private var reportedPreset = ""
 
     private var liveActivity: Activity<BoxingTimerAttributes>?
 
@@ -440,7 +443,8 @@ class IntervalTimerViewModel: ObservableObject {
         prepareNewSession(at: now)
         engine.start(at: now)
         endReported = false
-        Analytics.workoutStarted(.interval, preset: workout.displayName)
+        reportedPreset = workout.displayName
+        Analytics.workoutStarted(.interval, preset: reportedPreset)
         status = .running
         UIApplication.shared.isIdleTimerDisabled = true
         startTimer()
@@ -717,7 +721,7 @@ class IntervalTimerViewModel: ObservableObject {
     private func reportEnd(completed: Bool) {
         guard !endReported else { return }
         endReported = true
-        Analytics.workoutEnded(.interval, preset: workout.displayName, seconds: totalElapsedSeconds, completed: completed)
+        Analytics.workoutEnded(.interval, preset: reportedPreset, seconds: totalElapsedSeconds, completed: completed)
     }
 
     private func completeWorkout(now: Date) {
